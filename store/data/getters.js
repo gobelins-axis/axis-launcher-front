@@ -6,6 +6,10 @@ const getters = {
     gameList(state) {
         return state.gameList;
     },
+
+    startIndex(state) {
+        return state.startIndex;
+    },
 };
 
 export default getters;

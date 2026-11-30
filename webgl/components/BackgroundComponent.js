@@ -48,7 +48,7 @@ export default class BackgroundComponent extends component(Object3D) {
             },
         };
 
-        this._focusIndex = 0;
+        this._focusIndex = this.$store.state.data.startIndex || 0; // the menu's start card
         this._direction = 0;
         this._data = this.$store.state.data.gameList;
         this._material = this._createMaterial();

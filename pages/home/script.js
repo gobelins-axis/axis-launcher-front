@@ -6,6 +6,10 @@ import { gsap } from 'gsap';
 import GameSplashScreen from '@/components/GameSplashScreen';
 import GameList from '@/components/GameList';
 import Inputs from '@/components/Inputs';
+import AlternativeControllerNotification from '@/components/AlternativeControllerNotification';
+
+// Config
+import axisTools from '@/config/axis-tools';
 
 // Mixins
 import pageTransitions from '@/mixins/pageTransitions';
@@ -24,6 +28,11 @@ export default {
             games: 'data/gameList',
             inputs: 'inputs/inputs',
         }),
+
+        // The Axis Tools game, if it is in the list (not disabled).
+        toolsGame() {
+            return this.games.find(game => game.id === axisTools.gameId && game.fields.url) || null;
+        },
     },
 
     methods: {
@@ -45,7 +54,19 @@ export default {
         /**
          * Private
          */
+        // From the alternative controller notification (S): Axis Tools, straight
+        // on its input debugger.
+        openInputDebugger() {
+            const game = this.toolsGame;
+            if (!game) return;
+
+            const base = game.fields.url.endsWith('/') ? game.fields.url : `${game.fields.url}/`;
+            const url = new URL(axisTools.inputsPath, base).href;
+            if (this.$refs.gameList.openGame(game, url)) this.$refs.alternativeNotification.hide();
+        },
+
         selectGameHandler(e) {
+            this.$refs.alternativeNotification.hide();
             this.selectedGame = e;
             this.$refs.inputs.transitionOut();
             this.$refs.gameSplashScreen.transitionIn();
@@ -56,5 +77,6 @@ export default {
         GameList,
         Inputs,
         GameSplashScreen,
+        AlternativeControllerNotification,
     },
 };

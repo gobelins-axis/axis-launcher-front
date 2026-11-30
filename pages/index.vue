@@ -7,6 +7,8 @@
 
         <GameSplashScreen ref="gameSplashScreen" :data="selectedGame" />
 
+        <AlternativeControllerNotification ref="alternativeNotification" :can-open="!!toolsGame" @open="openInputDebugger" />
+
     </div>
 </template>
 

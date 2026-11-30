@@ -18,10 +18,12 @@ export default class GalleryComponent extends component(Object3D) {
         // Setup
         this._damping = 0.1;
         this._introAnimation = { offset: 0 };
-        this._offsetFactor = { target: 0, current: 0 };
-        this._index = 0;
-        this._activeIndex = 0;
-        this._focusIndex = 0;
+        // Starts on the menu's start card (the game just played), no scroll.
+        const startIndex = this.$store.state.data.startIndex || 0;
+        this._offsetFactor = { target: -startIndex, current: -startIndex };
+        this._index = startIndex;
+        this._activeIndex = modulo(startIndex, this.$store.state.data.gameList.length);
+        this._focusIndex = startIndex;
         this._activeCard = null;
         this._speed = 0;
 

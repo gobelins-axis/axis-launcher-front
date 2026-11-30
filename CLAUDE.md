@@ -22,5 +22,8 @@ Other Axis surfaces (the launcher's calibration page, the hub) copy from here:
 
 ## Notes
 
-- Opening the calibration tool from the menu is a one-liner: `require('electron').ipcRenderer.send('calibration:open')` (main process handles it).
+- Back from a game the menu opens on that game's card: `GameList.selectGame` saves the game id (`utils/lastGame.js`, localStorage, read once), `data/setGames` turns it into `startIndex`, and `GameList`, the gallery and the background all start there (no scroll from the first card).
+- The calibration tool now lives in `axis-tools`, loaded like a game (the launcher's `calibration:open` was removed).
 - The launcher preload adds `is-axis-machine` on `<html>` when running on the cabinet.
+- Alternative controllers: `components/AlternativeControllerNotification` (home page, top-right under the logo) shows "connectée / déconnectée" with the board name for 6 s when axis-api reports `alternative:connected` / `alternative:disconnected`. Boards reported in the first 3 s after load (axis-api's `alternative:list` sync, i.e. already plugged) are ignored, and nothing shows while asleep. While visible, S launches Axis Tools on its input debugger: the game is found in the list by id (`config/axis-tools.js`), `tools/inputs/` is appended to its `url`, and `GameList.openGame(game, url)` plays the usual splash and sends `url:changed` (coming back reopens the card that was focused). No S hint if the game is missing or disabled.
+- Node: there is no `.nvmrc` here; use Node 16 (`nvm use 16`).

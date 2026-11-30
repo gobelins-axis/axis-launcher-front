@@ -28,6 +28,13 @@ const mutations = {
             state.gameList = [...state.gameList, ...games];
         }
     },
+
+    // First card of that game in the list (the list repeats short game
+    // lists), or the first card if it's gone or none was saved.
+    SET_START_GAME(state, id) {
+        const index = id ? state.gameList.findIndex((game) => game.id === id && !game.isPlaceholder) : -1;
+        state.startIndex = Math.max(0, index);
+    },
 };
 
 export default mutations;

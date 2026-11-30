@@ -12,6 +12,7 @@ import modulo from '@/utils/number/modulo';
 import debounce from '@/utils/debounce';
 import AudioManager from '@/utils/AudioManager';
 import math from '@/utils/math';
+import { saveLastGame } from '@/utils/lastGame';
 
 // Seconds
 const DEBOUNCE_DELAY = 0.2;
@@ -20,9 +21,11 @@ export default {
     props: ['games'],
 
     data() {
+        // Back from a game: open on its card (store/data startIndex).
+        const startIndex = this.$store.state.data.startIndex;
         return {
-            index: 0,
-            gameIndex: 0,
+            index: startIndex,
+            gameIndex: startIndex,
         };
     },
 
@@ -57,6 +60,7 @@ export default {
 
     beforeDestroy() {
         this.removeEventListeners();
+        this.openGameCall?.kill();
     },
 
     methods: {
@@ -119,9 +123,29 @@ export default {
 
             if (this.games[this.gameIndex].isPlaceholder || this.games[this.gameIndex].fields.isComingSoon) return;
             this.isGameSelected = true;
+            saveLastGame(this.games[this.gameIndex].id);
             this.$refs.details[this.gameIndex].select();
             this.$root.webgl.hideGallery();
             this.$emit('selectGame', this.games[this.gameIndex]);
+        },
+
+        // Launches `game` at `url` (e.g. one of its sub-pages) whatever card is
+        // focused, with the same splash as a selection. Coming back opens the
+        // menu on the focused card, not on `game`. Returns false when ignored.
+        openGame(game, url) {
+            if (!this.isNavigationEnabled || this.isGameSelected) return false;
+
+            this.isGameSelected = true;
+            const focused = this.games[this.gameIndex];
+            if (focused && !focused.isPlaceholder) saveLastGame(focused.id);
+            this.$refs.details[this.gameIndex]?.hide();
+            this.$root.webgl?.hideGallery();
+            this.$emit('selectGame', game);
+
+            AudioManager.playEffect('start-game');
+            this.openGameCall = gsap.delayedCall(3.5, () => { this.$axis.ipcRenderer?.send('url:changed', { url }); });
+
+            return true;
         },
 
         openScores() {

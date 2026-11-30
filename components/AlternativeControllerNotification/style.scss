@@ -1,0 +1,73 @@
+// Top-right, under the logo (80px + 60px + 40px).
+.alternative-controller-notification {
+    display: flex;
+    position: absolute;
+    top: rem(180px, 'large');
+    right: rem(80px, 'large');
+
+    align-items: flex-start;
+
+    max-width: rem(640px, 'large');
+
+    padding-top: rem(30px, 'large');
+    padding-right: rem(40px, 'large');
+    padding-bottom: rem(36px, 'large');
+    padding-left: rem(40px, 'large');
+
+    color: $color-white;
+
+    background-color: $color-black-1;
+
+    flex-direction: column;
+
+    // Same corner language as GameTag: square bottom-left.
+    border-top-left-radius: rem(40px, 'large');
+    border-top-right-radius: rem(40px, 'large');
+    border-bottom-right-radius: rem(40px, 'large');
+    border-bottom-left-radius: 0;
+}
+
+// GameTag pill.
+.tag {
+    margin-bottom: rem(20px, 'large');
+
+    padding-top: rem(3px, 'large');
+    padding-right: rem(12px, 'large');
+    padding-bottom: rem(5px, 'large');
+    padding-left: rem(12px, 'large');
+
+    font-weight: 700;
+    font-size: rem(20px, 'large');
+    line-height: rem(27px, 'large');
+
+    color: $color-black-1;
+
+    background-color: $color-white;
+
+    border-top-left-radius: rem(20px, 'large');
+    border-top-right-radius: rem(20px, 'large');
+    border-bottom-right-radius: rem(20px, 'large');
+    border-bottom-left-radius: 0;
+}
+
+.title {
+    font-weight: 800;
+    font-size: rem(48px, 'large');
+    line-height: rem(48px, 'large');
+}
+
+.name {
+    opacity: 0.6;
+
+    margin-top: rem(8px, 'large');
+
+    font-weight: 700;
+    font-size: rem(32px, 'large');
+    line-height: rem(43px, 'large');
+
+    overflow-wrap: anywhere;
+}
+
+.action {
+    margin-top: rem(28px, 'large');
+}
