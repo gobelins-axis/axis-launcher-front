@@ -53,13 +53,14 @@ export default {
         /**
          * Public
          */
-        select() {
+        // `url` overrides the game's url (e.g. one of its sub-pages).
+        select(url = this.game.fields.url) {
             this.timelineHide?.kill();
             this.timelineShow?.kill();
 
             this.timelineSelect = new gsap.timeline();
             this.timelineSelect.to(this.$el, { duration: 0.5, alpha: 0, ease: 'sine.inOut' });
-            this.timelineSelect.call(() => { this.$axis.ipcRenderer?.send('url:changed', { url: this.game.fields.url }); }, null, 3.5);
+            this.timelineSelect.call(() => { this.$axis.ipcRenderer?.send('url:changed', { url }); }, null, 3.5);
 
             AudioManager.playEffect('start-game');
         },

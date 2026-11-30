@@ -17,6 +17,14 @@ import { saveLastGame } from '@/utils/lastGame';
 // Seconds
 const DEBOUNCE_DELAY = 0.2;
 
+// Auto scroll to a card (scrollToGameAndSelect): the whole scroll aims at
+// AUTO_SCROLL_DURATION, each step lasting between MIN and MAX. Once there,
+// the card is shown for LAND_DELAY before being selected.
+const AUTO_SCROLL_DURATION = 1.5;
+const AUTO_SCROLL_STEP_MIN = 0.06;
+const AUTO_SCROLL_STEP_MAX = 0.18;
+const AUTO_SCROLL_LAND_DELAY = 1;
+
 export default {
     props: ['games'],
 
@@ -54,13 +62,14 @@ export default {
         this.frequencyOffset = 0;
         this.isNavigationEnabled = false;
         this.isGameSelected = false;
+        this.isAutoScrolling = false;
         this.direction = 0;
         this.setupEventListeners();
     },
 
     beforeDestroy() {
         this.removeEventListeners();
-        this.openGameCall?.kill();
+        this.timelineAutoScroll?.kill();
     },
 
     methods: {
@@ -118,34 +127,70 @@ export default {
             this.frequencyOffset = Math.min(this.frequencyOffset, this.settings.maxFrequency);
         },
 
-        selectGame() {
+        // `url` overrides the game's url (e.g. one of its sub-pages).
+        selectGame(url) {
             if (!this.isNavigationEnabled) return;
 
             if (this.games[this.gameIndex].isPlaceholder || this.games[this.gameIndex].fields.isComingSoon) return;
             this.isGameSelected = true;
             saveLastGame(this.games[this.gameIndex].id);
-            this.$refs.details[this.gameIndex].select();
+            this.$refs.details[this.gameIndex].select(url);
             this.$root.webgl.hideGallery();
             this.$emit('selectGame', this.games[this.gameIndex]);
         },
 
-        // Launches `game` at `url` (e.g. one of its sub-pages) whatever card is
-        // focused, with the same splash as a selection. Coming back opens the
-        // menu on the focused card, not on `game`. Returns false when ignored.
-        openGame(game, url) {
-            if (!this.isNavigationEnabled || this.isGameSelected) return false;
+        // Scrolls card by card (as the joystick would) to the nearest card of
+        // game `id`, then selects it, opening `url` if given. User navigation
+        // is ignored meanwhile. Returns false when ignored (game not in the
+        // list, navigation off, a game already selected or a scroll running).
+        scrollToGameAndSelect(id, url) {
+            if (!this.isNavigationEnabled || this.isGameSelected || this.isAutoScrolling) return false;
 
-            this.isGameSelected = true;
-            const focused = this.games[this.gameIndex];
-            if (focused && !focused.isPlaceholder) saveLastGame(focused.id);
-            this.$refs.details[this.gameIndex]?.hide();
-            this.$root.webgl?.hideGallery();
-            this.$emit('selectGame', game);
+            const steps = this.stepsToGame(id);
+            if (steps === null) return false;
 
-            AudioManager.playEffect('start-game');
-            this.openGameCall = gsap.delayedCall(3.5, () => { this.$axis.ipcRenderer?.send('url:changed', { url }); });
+            this.isAutoScrolling = true;
+            const count = Math.abs(steps);
+            const interval = math.clamp(AUTO_SCROLL_DURATION / Math.max(count, 1), AUTO_SCROLL_STEP_MIN, AUTO_SCROLL_STEP_MAX);
+
+            this.timelineAutoScroll?.kill();
+            this.timelineAutoScroll = gsap.timeline({
+                onComplete: () => {
+                    this.isAutoScrolling = false;
+                    this.selectGame(url);
+                },
+            });
+            for (let i = 0; i < count; i++) {
+                this.timelineAutoScroll.call(() => {
+                    // Fell asleep on the way: stop there.
+                    if (!this.isNavigationEnabled) return this.stopAutoScroll();
+                    if (steps > 0) this.goToNext();
+                    else this.goToPrevious();
+                }, null, i * interval);
+            }
+            // Land: let the card's details appear before selecting it.
+            this.timelineAutoScroll.set({}, {}, (count ? (count - 1) * interval + DEBOUNCE_DELAY : 0) + AUTO_SCROLL_LAND_DELAY);
 
             return true;
+        },
+
+        stopAutoScroll() {
+            this.timelineAutoScroll?.kill();
+            this.isAutoScrolling = false;
+        },
+
+        // Signed number of steps from the focused card to the nearest card of
+        // game `id` (the list repeats short game lists), or null if absent.
+        stepsToGame(id) {
+            const length = this.gameList.length;
+            let best = null;
+            this.gameList.forEach((game, index) => {
+                if (game.id !== id || game.isPlaceholder) return;
+                let delta = modulo(index - this.gameIndex, length);
+                if (delta > length / 2) delta -= length;
+                if (best === null || Math.abs(delta) < Math.abs(best)) best = delta;
+            });
+            return best;
         },
 
         openScores() {
@@ -180,7 +225,7 @@ export default {
         },
 
         axisKeydownHandler(e) {
-            if (this.isGameSelected) return;
+            if (this.isGameSelected || this.isAutoScrolling) return;
 
             if (e.key === 'a' || e.key === 'Enter') this.selectGame();
             if (e.key === 'i') this.openScores();
@@ -188,7 +233,7 @@ export default {
         },
 
         keydownHandler(e) {
-            if (this.isGameSelected) return;
+            if (this.isGameSelected || this.isAutoScrolling) return;
 
             // Debug
             if (e.key === 'ArrowUp') this.goToPrevious();
@@ -196,7 +241,7 @@ export default {
         },
 
         joystickMoveHandler(e) {
-            if (this.isGameSelected) return;
+            if (this.isGameSelected || this.isAutoScrolling) return;
 
             if (e.direction === 'up') this.goToPrevious();
             if (e.direction === 'down') this.goToNext();

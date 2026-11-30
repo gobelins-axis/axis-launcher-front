@@ -54,15 +54,15 @@ export default {
         /**
          * Private
          */
-        // From the alternative controller notification (S): Axis Tools, straight
-        // on its input debugger.
+        // From the alternative controller notification (S): scroll to the Axis
+        // Tools card and launch it straight on its input debugger.
         openInputDebugger() {
             const game = this.toolsGame;
             if (!game) return;
 
             const base = game.fields.url.endsWith('/') ? game.fields.url : `${game.fields.url}/`;
             const url = new URL(axisTools.inputsPath, base).href;
-            if (this.$refs.gameList.openGame(game, url)) this.$refs.alternativeNotification.hide();
+            if (this.$refs.gameList.scrollToGameAndSelect(game.id, url)) this.$refs.alternativeNotification.hide();
         },
 
         selectGameHandler(e) {
