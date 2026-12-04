@@ -1,7 +1,7 @@
 <template>
-    <div class="game-tag">
+    <div :class="['game-tag', `game-tag-${data.type}`]">
 
-        <component :is="icon"></component>
+        <component :is="icon" v-if="icon"></component>
 
         {{ content }}
 

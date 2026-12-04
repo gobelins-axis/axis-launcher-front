@@ -22,6 +22,11 @@
     border-bottom-left-radius: rem(0, 'large');
 }
 
+// The game needs an alternative controller (games.alternativeControllers, set on the hub)
+.game-tag-alternative-controller {
+    background-color: $color-yellow;
+}
+
 svg {
     width: auto;
     height: rem(20px, 'large');

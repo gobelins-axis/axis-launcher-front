@@ -13,6 +13,7 @@ export default {
             if (this.data.type === 'multi') return 'Multi';
             if (this.data.type === 'game') return 'Jeu';
             if (this.data.type === 'experience') return 'Experience';
+            if (this.data.type === 'alternative-controller') return 'Contrôleur alternatif';
         },
 
         icon() {
@@ -20,6 +21,7 @@ export default {
             if (this.data.type === 'multi') return 'IconMulti';
             if (this.data.type === 'game') return 'IconGame';
             if (this.data.type === 'experience') return 'IconExperience';
+            return null; // No icon for the alternative controller tag yet
         },
     },
 
