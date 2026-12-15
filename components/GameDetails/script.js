@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 
 // Utils
 import AudioManager from '@/utils/AudioManager';
+import LedGradient from '@/utils/LedGradient';
 
 // Components
 import GameCredits from '@/components/GameCredits';
@@ -77,20 +78,8 @@ export default {
                 }
             }, null, 0.1);
 
-            const timeline = new gsap.timeline();
-
-            for (let i = 0; i < this.$axis.ledManager.ledGroups[0].leds.length; i++) {
-                const ledLeft = this.$axis.ledManager.ledGroups[0].leds[i];
-                const ledRight = this.$axis.ledManager.ledGroups[1].leds[i];
-                const stagger = 0.01;
-                const delay = 0;
-                const color = this.game.fields.colors.first;
-
-                timeline.call(() => { ledLeft.setColor(color); }, null, i * stagger + delay);
-                timeline.call(() => { ledRight.setColor(color); }, null, i * stagger + delay);
-            }
-
-            this.timelineShow.add(timeline, 0);
+            // Strips: moving gradient between the game's two colours, lit at once.
+            LedGradient.play(this.$axis, this.game.fields.colors.first, this.game.fields.colors.secondary);
 
             this.setInputs();
 

@@ -1,6 +1,9 @@
 // Vendor
 import { gsap } from 'gsap';
 
+// Utils
+import LedGradient from '@/utils/LedGradient';
+
 export default {
     props: ['game', 'active'],
 
@@ -24,6 +27,9 @@ export default {
             this.timelineShow.to(this.$el, { duration: 1, alpha: 1, ease: 'sine.inOut' });
 
             const color = '#ffffff';
+
+            // A game's moving gradient would paint over this card's white.
+            LedGradient.stop();
 
             this.timelineShow.call(() => {
                 for (let i = 0; i < this.$axis.ledManager.leds.length; i++) {
