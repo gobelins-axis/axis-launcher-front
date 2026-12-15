@@ -72,13 +72,7 @@ export default {
             this.timelineShow.to(this.$el, { duration: 1, alpha: 1, ease: 'sine.inOut' });
             this.timelineShow.to(this.$el, { duration: 1, alpha: 1, ease: 'sine.inOut' });
 
-            this.timelineShow.call(() => {
-                for (let i = 0; i < this.$axis.ledManager.leds.length; i++) {
-                    this.$axis.ledManager.leds[i].setColor(this.game.fields.colors.first);
-                }
-            }, null, 0.1);
-
-            // Strips: moving gradient between the game's two colours, lit at once.
+            // Strips and buttons: moving gradient between the game's two colours, lit at once.
             LedGradient.play(this.$axis, this.game.fields.colors.first, this.game.fields.colors.secondary);
 
             this.setInputs();

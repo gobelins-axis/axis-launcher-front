@@ -1,14 +1,16 @@
 // Vendor
 import { gsap } from 'gsap';
 
-// Moving gradient on the cabinet's two LED strips, between two colours (the
-// selected game's `colors.first` and `colors.secondary`). It is lit at once,
-// no fill, and keeps moving until another gradient replaces it or stop().
+// Moving gradient on every LED of the cabinet (both strips and the 11 button
+// lights), between two colours (the selected game's `colors.first` and
+// `colors.secondary`). It is lit at once, no fill, and keeps moving until
+// another gradient replaces it or stop().
 //
-// The strips are treated as one path, in the same direction as the launcher's
-// idle rainbow: left strip bottom -> top, then right strip top -> bottom
-// (index 0 is the top of both strips; the 11 buttons sit between them on the
-// launcher's path, kept here as a gap so the motion stays continuous).
+// The LEDs are treated as one path, in the same direction as the launcher's
+// idle rainbow: left strip bottom -> top (index 0 is its top), buttons
+// W1 A1 X1 I1 S1 Home A2 X2 I2 S2 W2, right strip top -> bottom (index 0 is
+// its top). The buttons are spread over the panel, so each one counts as
+// `buttonSpacing` strip LEDs: the whole gradient shows across them.
 //
 // The launcher lifts every colour it receives to full brightness (see its
 // utils/ledColor.js), so the gradient only blends hue between the two
@@ -18,8 +20,10 @@ const SETTINGS = {
     ledsPerWave: 51, // first -> secondary -> first over one strip
     periodMs: 4000, // time for the gradient to move one wave
     frameMs: 33, // ~30 fps
-    buttonsGap: 11,
+    buttonSpacing: 4, // path length of one button, in strip LEDs
 };
+
+const BUTTONS = ['w-1', 'a-1', 'x-1', 'i-1', 's-1', 'home-0', 'a-2', 'x-2', 'i-2', 's-2', 'w-2'].map(name => `button-${name}`);
 
 const context = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
 
@@ -76,14 +80,21 @@ class LedGradient {
         if (now - this._last < SETTINGS.frameMs) return;
         this._last = now;
 
-        const groups = this._axis?.ledManager?.ledGroups;
+        const ledManager = this._axis?.ledManager;
+        const groups = ledManager?.ledGroups;
         if (!groups || groups.length < 2) return;
 
         const [left, right] = groups;
         const shift = (now - this._start) / SETTINGS.periodMs;
+        const buttonsStart = left.leds.length;
+        const rightStart = buttonsStart + BUTTONS.length * SETTINGS.buttonSpacing;
 
         left.leds.forEach((led, i) => this._paint(led, left.leds.length - 1 - i, shift));
-        right.leds.forEach((led, i) => this._paint(led, left.leds.length + SETTINGS.buttonsGap + i, shift));
+        BUTTONS.forEach((name, i) => {
+            const led = ledManager.getLedByName(name);
+            if (led) this._paint(led, buttonsStart + (i + 0.5) * SETTINGS.buttonSpacing, shift);
+        });
+        right.leds.forEach((led, i) => this._paint(led, rightStart + i, shift));
     }
 
     _paint(led, position, shift) {
